@@ -1,0 +1,195 @@
+================================================================================
+                    SCANNET 2D ANNOTATION TOOL - FILE INDEX
+================================================================================
+
+📍 Location: /root/Segment3D/
+
+================================================================================
+MAIN APPLICATION FILES
+================================================================================
+
+✦ scannet_annotator.py
+  Main Flask web application with SAM2 integration
+  Usage: python3 scannet_annotator.py
+  Port: http://localhost:5000
+
+✦ templates/annotator.html
+  Web interface (HTML/CSS/JavaScript)
+  Auto-loaded by Flask application
+
+================================================================================
+STARTUP & SETUP
+================================================================================
+
+✦ start_annotator.sh
+  Quick start script with dependency checks
+  Usage: ./start_annotator.sh
+  
+✦ test_annotator_setup.py
+  Verify all dependencies and paths
+  Usage: python3 test_annotator_setup.py
+  
+✦ requirements_annotator.txt
+  Python dependencies
+  Usage: pip install -r requirements_annotator.txt
+
+================================================================================
+HELPER TOOLS
+================================================================================
+
+✦ visualize_annotations.py
+  Visualize saved annotations with overlays
+  Examples:
+    python3 visualize_annotations.py --list
+    python3 visualize_annotations.py --scene scene0000_00 --output ./vis
+    python3 visualize_annotations.py --scene scene0000_00 --image 0.jpg
+
+✦ annotation_stats.py
+  Generate statistics and reports
+  Examples:
+    python3 annotation_stats.py
+    python3 annotation_stats.py --scene scene0000_00
+    python3 annotation_stats.py --all
+    python3 annotation_stats.py --all --export stats.csv
+
+================================================================================
+DOCUMENTATION
+================================================================================
+
+✦ QUICK_START_ANNOTATOR.md
+  Quick start guide - Start here!
+  
+✦ README_ANNOTATOR.md
+  Full documentation with detailed instructions
+  
+✦ SCANNET_ANNOTATOR_SUMMARY.md
+  Complete package overview and reference
+  
+✦ INDEX_ANNOTATOR.txt
+  This file - File index
+
+================================================================================
+DATA DIRECTORIES
+================================================================================
+
+Input Data:
+  /root/Segment3D/2dgaussian-lang/data/scannet/
+  └── scene0000_00/
+      └── color/
+          ├── 0.jpg
+          ├── 20.jpg
+          └── ...
+
+Output Data:
+  /root/Segment3D/2dgaussian-lang/data/scannet_labels/
+  └── scene0000_00/
+      ├── 0.json
+      ├── 20.json
+      └── gt/
+          ├── 0/
+          │   ├── chair.jpg
+          │   └── table.jpg
+          └── 20/
+              └── desk.jpg
+
+SAM2 Model:
+  /root/Segment3D/2dgaussian-lang/checkpoints/sam2.1_hiera_large.pt
+  /root/Segment3D/2dgaussian-lang/submodules/sam2/
+
+================================================================================
+QUICK START (3 COMMANDS)
+================================================================================
+
+1. Test Setup:
+   $ python3 test_annotator_setup.py
+
+2. Start Server:
+   $ ./start_annotator.sh
+
+3. Open Browser:
+   Navigate to: http://localhost:5000
+
+================================================================================
+KEYBOARD SHORTCUTS
+================================================================================
+
+P              - Switch to Positive click mode
+N              - Switch to Negative click mode
+C              - Clear all clicks
+Ctrl+Enter     - Confirm and add current object
+Ctrl+S         - Save annotation
+
+================================================================================
+WORKFLOW SUMMARY
+================================================================================
+
+1. Select Scene     → Choose from dropdown
+2. Load Image       → Click thumbnail
+3. Click Object     → Positive clicks to mark object
+4. Refine Mask      → Add more clicks if needed
+5. Name Object      → Enter category name
+6. Confirm & Add    → Save object
+7. Repeat           → Add more objects
+8. Save Annotation  → Save all objects to disk
+9. Next Image       → Continue with next image
+
+================================================================================
+HELPER COMMANDS
+================================================================================
+
+# Check annotation progress
+python3 annotation_stats.py --all
+
+# Visualize a scene
+python3 visualize_annotations.py --scene scene0000_00 --output ./visualizations
+
+# Compare with expected classes
+python3 annotation_stats.py --scene scene0000_00 --compare
+
+# Count total annotations
+find /root/Segment3D/2dgaussian-lang/data/scannet_labels -name "*.json" | wc -l
+
+# Backup annotations
+tar -czf annotations_backup_$(date +%Y%m%d).tar.gz \
+    /root/Segment3D/2dgaussian-lang/data/scannet_labels/
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Problem: SAM2 not loading
+Solution: python3 test_annotator_setup.py
+
+Problem: Slow predictions
+Solution: Check CUDA with: python3 -c "import torch; print(torch.cuda.is_available())"
+
+Problem: Port in use
+Solution: lsof -ti:5000 | xargs kill -9
+
+Problem: Images not loading
+Solution: Check path: ls /root/Segment3D/2dgaussian-lang/data/scannet/scene0000_00/color/
+
+================================================================================
+SUPPORT
+================================================================================
+
+1. Read QUICK_START_ANNOTATOR.md
+2. Read SCANNET_ANNOTATOR_SUMMARY.md
+3. Run test_annotator_setup.py
+4. Check terminal logs
+
+================================================================================
+VERSION INFO
+================================================================================
+
+Version:        1.0
+Created:        2026-01-28
+Python:         3.10+
+CUDA Required:  Recommended (CPU fallback supported)
+Model:          SAM2.1 Hiera Large
+License:        Part of Segment3D project
+
+================================================================================
+END OF INDEX
+================================================================================
+

@@ -1,0 +1,129 @@
+================================================================================
+                        🚀 START THE ANNOTATION TOOL 🚀
+================================================================================
+
+You are in: /root/Segment3D/scannet_annotator_tool/
+
+================================================================================
+OPTION 1: QUICK START (Recommended)
+================================================================================
+
+Just run this command:
+
+    ./start_annotator.sh
+
+Then open: http://localhost:5000
+
+================================================================================
+OPTION 2: STEP BY STEP
+================================================================================
+
+1. Activate conda environment:
+   $ conda activate /root/envs/2dgs-lang
+
+2. (Optional) Test setup:
+   $ python3 test_annotator_setup.py
+
+3. Start the tool:
+   $ python3 scannet_annotator.py
+
+4. Open browser:
+   Navigate to: http://localhost:5000
+
+================================================================================
+OPTION 3: FROM ROOT DIRECTORY
+================================================================================
+
+If you're in /root/Segment3D/ instead:
+
+    $ ./run_scannet_annotator.sh
+
+================================================================================
+FIRST TIME SETUP
+================================================================================
+
+If this is your first time:
+
+1. Read the introduction:
+   $ cat 00_START_HERE.md
+
+2. Test everything works:
+   $ python3 test_annotator_setup.py
+
+3. Start annotating:
+   $ ./start_annotator.sh
+
+================================================================================
+KEYBOARD SHORTCUTS (once opened)
+================================================================================
+
+P              - Switch to Positive click mode
+N              - Switch to Negative click mode  
+C              - Clear all clicks
+Ctrl+Enter     - Confirm and add current object
+Ctrl+S         - Save annotation
+
+================================================================================
+QUICK WORKFLOW
+================================================================================
+
+1. Select Scene     → Choose from dropdown
+2. Load Image       → Click thumbnail
+3. Click Object     → Mark with positive clicks
+4. Name Object      → Enter category name
+5. Confirm & Add    → Save object
+6. Save Annotation  → Write to disk
+
+================================================================================
+HELPER COMMANDS
+================================================================================
+
+Check progress:
+    $ python3 annotation_stats.py --all
+
+Visualize annotations:
+    $ python3 visualize_annotations.py --scene scene0000_00 --output ./vis
+
+Compare with expected:
+    $ python3 annotation_stats.py --scene scene0000_00 --compare
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Issue: Port 5000 already in use
+Fix:   $ lsof -ti:5000 | xargs kill -9
+
+Issue: SAM2 not loading  
+Fix:   $ python3 test_annotator_setup.py
+
+Issue: Slow predictions
+Fix:   $ python3 -c "import torch; print(torch.cuda.is_available())"
+
+================================================================================
+NEED HELP?
+================================================================================
+
+Read documentation:
+    - 00_START_HERE.md (complete intro)
+    - QUICK_START_ANNOTATOR.md (quick guide)
+    - README.md (main docs)
+
+Check folder structure:
+    - FOLDER_STRUCTURE.txt
+
+All files list:
+    - INDEX_ANNOTATOR.txt
+
+================================================================================
+READY? START NOW!
+================================================================================
+
+    ./start_annotator.sh
+
+Then open: http://localhost:5000
+
+Happy Annotating! 🎉
+
+================================================================================
+

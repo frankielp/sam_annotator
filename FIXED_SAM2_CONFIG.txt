@@ -1,0 +1,61 @@
+================================================================================
+                        ✅ SAM2 CONFIG ISSUE - FIXED
+================================================================================
+
+PROBLEM:
+--------
+Hydra không tìm thấy config file SAM2. Lỗi:
+"Cannot find primary config 'sam2.1/sam2.1_hiera_l.yaml'"
+
+ROOT CAUSE:
+-----------
+Config path phải match format mà Hydra expect:
+- SAI: "sam2.1/sam2.1_hiera_l.yaml"
+- SAI: "/root/Segment3D/.../sam2/configs/sam2.1/sam2.1_hiera_l.yaml"
+- ĐÚNG: "configs/sam2.1/sam2.1_hiera_l.yaml"
+
+Hydra tự động tìm trong package 'sam2' nên cần path bắt đầu từ 'configs/'
+
+SOLUTION:
+---------
+Changed SAM2_CONFIG to: "configs/sam2.1/sam2.1_hiera_l.yaml"
+
+This matches the format in HF_MODEL_ID_TO_FILENAMES in build_sam.py:
+    "facebook/sam2.1-hiera-large": (
+        "configs/sam2.1/sam2.1_hiera_l.yaml",  <-- Same format
+        "sam2.1_hiera_large.pt",
+    )
+
+VERIFICATION:
+-------------
+✅ Test passed: python3 test_sam2_load.py
+
+Output:
+  Testing SAM2 loading...
+  CUDA available: True
+  
+  Loading model from: .../sam2.1_hiera_large.pt
+  Using config: configs/sam2.1/sam2.1_hiera_l.yaml
+  
+  ✓ SAM2 loaded successfully!
+  ✓ Predictor ready: SAM2ImagePredictor
+  
+  Tool is ready to run!
+
+FILES UPDATED:
+--------------
+1. scannet_annotator.py - Main app (line 33)
+2. test_sam2_load.py - Test script (line 20)
+
+TOOL IS NOW READY TO USE:
+--------------------------
+cd /root/Segment3D/scannet_annotator_tool
+./start_annotator.sh
+
+Then open: http://localhost:5000
+
+================================================================================
+Date Fixed: 2026-01-28
+Status: ✅ WORKING
+================================================================================
+

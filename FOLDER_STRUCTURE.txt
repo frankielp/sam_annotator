@@ -1,0 +1,153 @@
+================================================================================
+                    FOLDER STRUCTURE - SCANNET ANNOTATOR TOOL
+================================================================================
+
+📍 Tool Location: /root/Segment3D/scannet_annotator_tool/
+
+================================================================================
+FILE ORGANIZATION
+================================================================================
+
+scannet_annotator_tool/
+│
+├── 📄 README.md                            Main documentation & quick start
+│
+├── 📚 DOCUMENTATION (5 files)
+│   ├── 00_START_HERE.md                   👈 Start here first!
+│   ├── QUICK_START_ANNOTATOR.md           Quick reference guide
+│   ├── README_ANNOTATOR.md                Full documentation
+│   ├── SCANNET_ANNOTATOR_SUMMARY.md       Complete reference
+│   └── INDEX_ANNOTATOR.txt                File index & commands
+│
+├── 🐍 PYTHON SCRIPTS (4 files)
+│   ├── scannet_annotator.py               Main Flask application
+│   ├── test_annotator_setup.py            Setup verification tool
+│   ├── visualize_annotations.py           Annotation visualizer
+│   └── annotation_stats.py                Statistics generator
+│
+├── 🔧 CONFIGURATION & SCRIPTS (2 files)
+│   ├── requirements_annotator.txt         Python dependencies
+│   └── start_annotator.sh                 Quick launcher script
+│
+└── 📁 templates/
+    └── annotator.html                     Web interface (HTML/CSS/JS)
+
+================================================================================
+EXTERNAL DATA LOCATIONS (not in this folder)
+================================================================================
+
+Input Data:
+  /root/Segment3D/2dgaussian-lang/data/scannet/
+  └── scene0000_00/
+      └── color/*.jpg                      ScanNet RGB images
+
+Output Data:
+  /root/Segment3D/2dgaussian-lang/data/scannet_labels/
+  └── scene0000_00/
+      ├── *.json                           Annotation metadata
+      └── gt/*/                            Segmentation masks
+
+SAM2 Model:
+  /root/Segment3D/2dgaussian-lang/checkpoints/sam2.1_hiera_large.pt
+  /root/Segment3D/2dgaussian-lang/submodules/sam2/
+
+================================================================================
+QUICK ACCESS FROM ROOT DIRECTORY
+================================================================================
+
+From /root/Segment3D/ you can:
+
+1. Read overview:
+   $ cat SCANNET_ANNOTATOR.txt
+
+2. Run tool (quick launcher):
+   $ ./run_scannet_annotator.sh
+
+3. Navigate to tool:
+   $ cd scannet_annotator_tool
+
+================================================================================
+TYPICAL USAGE PATTERN
+================================================================================
+
+# 1. Navigate to tool directory
+cd /root/Segment3D/scannet_annotator_tool
+
+# 2. (First time) Test setup
+python3 test_annotator_setup.py
+
+# 3. Start the tool
+./start_annotator.sh
+
+# 4. (In browser) Annotate
+Open: http://localhost:5000
+
+# 5. (After annotating) Check progress
+python3 annotation_stats.py --all
+
+# 6. (Optional) Visualize results
+python3 visualize_annotations.py --scene scene0000_00 --output ./vis
+
+================================================================================
+FILE SIZES (approximate)
+================================================================================
+
+Documentation:     ~30 KB total
+Python Scripts:    ~35 KB total
+Web Interface:     ~23 KB
+Configuration:     <1 KB
+
+Total:             ~90 KB (very lightweight!)
+
+Note: SAM2 model checkpoint is 856 MB (stored separately)
+
+================================================================================
+WHY THIS STRUCTURE?
+================================================================================
+
+✅ All related files in one place
+✅ Clear separation of concerns (docs, scripts, templates)
+✅ Easy to backup (just copy this folder)
+✅ Easy to share (self-contained except data)
+✅ Easy to find (all docs in one place)
+✅ No conflict with other project files
+
+================================================================================
+MAINTENANCE
+================================================================================
+
+To backup this tool:
+  $ cd /root/Segment3D
+  $ tar -czf scannet_annotator_tool_backup.tar.gz scannet_annotator_tool/
+
+To update:
+  - Edit files directly in this folder
+  - No need to update paths (all use relative paths)
+
+To uninstall:
+  $ rm -rf /root/Segment3D/scannet_annotator_tool
+  $ rm /root/Segment3D/run_scannet_annotator.sh
+  $ rm /root/Segment3D/SCANNET_ANNOTATOR.txt
+
+================================================================================
+WHAT'S NOT IN THIS FOLDER
+================================================================================
+
+❌ Data files (too large, managed separately)
+❌ SAM2 model (shared with other projects)
+❌ Python environment (system-wide or conda)
+❌ Generated annotations (saved to data directory)
+
+================================================================================
+VERSION INFO
+================================================================================
+
+Version:        1.0
+Created:        2026-01-28
+Last Modified:  2026-01-28
+Status:         Production Ready ✅
+
+================================================================================
+END OF STRUCTURE DOCUMENT
+================================================================================
+

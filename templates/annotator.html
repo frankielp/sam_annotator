@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanNet 2D Annotation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e1e;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #252525;
+            border-right: 1px solid #3e3e3e;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            background: #252525;
+            border-bottom: 1px solid #3e3e3e;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        #imageCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        #maskCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #e0e0e0;
+        }
+
+        h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #c0c0c0;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: #0066cc;
+        }
+
+        button.primary:hover {
+            background: #0052a3;
+        }
+
+        button.success {
+            background: #28a745;
+        }
+
+        button.success:hover {
+            background: #218838;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button.danger:hover {
+            background: #c82333;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .image-thumb {
+            aspect-ratio: 1;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .image-thumb:hover {
+            border-color: #666;
+        }
+
+        .image-thumb.selected {
+            border-color: #0066cc;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            margin: 0;
+        }
+
+        .mode-btn.active {
+            background: #0066cc;
+        }
+
+        .click-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        .click-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px;
+            margin-bottom: 4px;
+            background: #333;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .click-item.positive {
+            border-left: 3px solid #28a745;
+        }
+
+        .click-item.negative {
+            border-left: 3px solid #dc3545;
+        }
+
+        .remove-click {
+            background: #444;
+            border: none;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .objects-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        .object-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px;
+            margin-bottom: 6px;
+            background: #333;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .status {
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .status.info {
+            background: #17a2b8;
+        }
+
+        .status.success {
+            background: #28a745;
+        }
+
+        .status.error {
+            background: #dc3545;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #0066cc;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .toolbar button {
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>ScanNet Annotator</h2>
+            
+            <!-- Scene Selection -->
+            <div>
+                <label>Select Scene:</label>
+                <select id="sceneSelect">
+                    <option value="">-- Select Scene --</option>
+                </select>
+            </div>
+
+            <!-- Image Selection -->
+            <div>
+                <h3>Images</h3>
+                <div class="info-text">Click on an image to annotate</div>
+                <div id="imageGrid" class="image-grid"></div>
+            </div>
+
+            <!-- Click Mode -->
+            <div>
+                <h3>Click Mode</h3>
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="positiveModeBtn" onclick="setClickMode('positive')">
+                        ✓ Positive
+                    </button>
+                    <button class="mode-btn" id="negativeModeBtn" onclick="setClickMode('negative')">
+                        ✗ Negative
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Clicks -->
+            <div>
+                <h3>Clicks</h3>
+                <div id="clicksList" class="click-list">
+                    <div class="info-text">No clicks yet</div>
+                </div>
+                <button onclick="clearClicks()" class="danger">Clear Clicks</button>
+            </div>
+
+            <!-- Object Management -->
+            <div>
+                <h3>Current Object</h3>
+                <input type="text" id="objectCategory" placeholder="Object category name">
+                <button onclick="confirmObject()" class="success">Confirm & Add Object</button>
+            </div>
+
+            <!-- Saved Objects -->
+            <div>
+                <h3>Saved Objects</h3>
+                <div id="objectsList" class="objects-list">
+                    <div class="info-text">No objects saved yet</div>
+                </div>
+            </div>
+
+            <!-- Save -->
+            <button onclick="saveAnnotation()" class="primary">Save Annotation</button>
+
+            <div id="status"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <button onclick="resetView()">Reset View</button>
+                    <button onclick="clearMask()">Clear Mask</button>
+                </div>
+                <div id="imageInfo" style="margin-left: auto; font-size: 14px;"></div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="canvas-container">
+                <div class="canvas-wrapper">
+                    <canvas id="imageCanvas"></canvas>
+                    <canvas id="maskCanvas"></canvas>
+                </div>
+                <div id="loading" class="loading">
+                    <p>Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let scenes = [];
+        let currentScene = null;
+        let currentImages = [];
+        let currentImageName = null;
+        let clickMode = 'positive';  // 'positive' or 'negative'
+        let positiveClicks = [];
+        let negativeClicks = [];
+        let currentMask = null;
+        let currentPolygon = null;
+        let savedObjects = [];
+
+        // Canvas
+        const imageCanvas = document.getElementById('imageCanvas');
+        const maskCanvas = document.getElementById('maskCanvas');
+        const imageCtx = imageCanvas.getContext('2d');
+        const maskCtx = maskCanvas.getContext('2d');
+        let currentImage = new Image();
+
+        // Initialize
+        async function init() {
+            await loadScenes();
+            setupEventListeners();
+        }
+
+        // Load available scenes
+        async function loadScenes() {
+            try {
+                const response = await fetch('/api/scenes');
+                const data = await response.json();
+                scenes = data.scenes;
+
+                const sceneSelect = document.getElementById('sceneSelect');
+                sceneSelect.innerHTML = '<option value="">-- Select Scene --</option>';
+                
+                scenes.forEach(scene => {
+                    const option = document.createElement('option');
+                    option.value = scene;
+                    option.textContent = scene;
+                    sceneSelect.appendChild(option);
+                });
+            } catch (error) {
+                showStatus('Error loading scenes: ' + error.message, 'error');
+            }
+        }
+
+        // Load images for selected scene
+        async function loadSceneImages(sceneName) {
+            try {
+                showLoading(true);
+                const response = await fetch(`/api/scene/${sceneName}/images`);
+                const data = await response.json();
+                currentImages = data.images;
+                currentScene = sceneName;
+
+                const imageGrid = document.getElementById('imageGrid');
+                imageGrid.innerHTML = '';
+
+                currentImages.forEach(img => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'image-thumb';
+                    thumb.textContent = img.name;
+                    thumb.onclick = () => loadImage(img.path, img.name);
+                    imageGrid.appendChild(thumb);
+                });
+
+                showLoading(false);
+            } catch (error) {
+                showStatus('Error loading images: ' + error.message, 'error');
+                showLoading(false);
+            }
+        }
+
+        // Load an image
+        async function loadImage(imagePath, imageName) {
+            try {
+                showLoading(true);
+                
+                // Update UI
+                currentImageName = imageName;
+                document.querySelectorAll('.image-thumb').forEach(thumb => {
+                    thumb.classList.remove('selected');
+                    if (thumb.textContent === imageName) {
+                        thumb.classList.add('selected');
+                    }
+                });
+
+                // Load image
+                currentImage.src = `/api/image/${imagePath}`;
+                
+                currentImage.onload = async () => {
+                    // Set canvas size
+                    imageCanvas.width = currentImage.width;
+                    imageCanvas.height = currentImage.height;
+                    maskCanvas.width = currentImage.width;
+                    maskCanvas.height = currentImage.height;
+
+                    // Draw image
+                    imageCtx.drawImage(currentImage, 0, 0);
+
+                    // Update info
+                    document.getElementById('imageInfo').textContent = 
+                        `${imageName} - ${currentImage.width}x${currentImage.height}`;
+
+                    // Load image into SAM2
+                    const response = await fetch('/api/load_image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image_path: imagePath })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to load image into SAM2');
+                    }
+
+                    // Reset state
+                    clearClicks();
+                    clearMask();
+                    savedObjects = [];
+                    updateObjectsList();
+
+                    // Load existing annotation if available
+                    await loadExistingAnnotation();
+
+                    showLoading(false);
+                    showStatus('Image loaded successfully', 'success');
+                };
+
+            } catch (error) {
+                showStatus('Error loading image: ' + error.message, 'error');
+                showLoading(false);
+            }
+        }
+
+        // Load existing annotation
+        async function loadExistingAnnotation() {
+            try {
+                const response = await fetch('/api/load_annotation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        scene_name: currentScene,
+                        image_name: currentImageName
+                    })
+                });
+
+                const data = await response.json();
+                if (data.objects && data.objects.length > 0) {
+                    savedObjects = data.objects;
+                    updateObjectsList();
+                    showStatus(`Loaded ${data.objects.length} existing objects`, 'info');
+                }
+            } catch (error) {
+                console.error('Error loading annotation:', error);
+            }
+        }
+
+        // Handle canvas click
+        function handleCanvasClick(event) {
+            if (!currentImage.src) return;
+
+            const rect = imageCanvas.getBoundingClientRect();
+            const x = Math.round((event.clientX - rect.left) * (imageCanvas.width / rect.width));
+            const y = Math.round((event.clientY - rect.top) * (imageCanvas.height / rect.height));
+
+            // Add click
+            if (clickMode === 'positive') {
+                positiveClicks.push({ x, y });
+            } else {
+                negativeClicks.push({ x, y });
+            }
+
+            // Draw click marker
+            drawClicks();
+            updateClicksList();
+
+            // Predict mask
+            predictMask();
+        }
+
+        // Draw click markers
+        function drawClicks() {
+            // Redraw image
+            imageCtx.drawImage(currentImage, 0, 0);
+
+            // Draw positive clicks
+            positiveClicks.forEach(click => {
+                imageCtx.fillStyle = 'rgba(40, 167, 69, 0.8)';
+                imageCtx.strokeStyle = 'white';
+                imageCtx.lineWidth = 2;
+                imageCtx.beginPath();
+                imageCtx.arc(click.x, click.y, 6, 0, 2 * Math.PI);
+                imageCtx.fill();
+                imageCtx.stroke();
+            });
+
+            // Draw negative clicks
+            negativeClicks.forEach(click => {
+                imageCtx.fillStyle = 'rgba(220, 53, 69, 0.8)';
+                imageCtx.strokeStyle = 'white';
+                imageCtx.lineWidth = 2;
+                imageCtx.beginPath();
+                imageCtx.arc(click.x, click.y, 6, 0, 2 * Math.PI);
+                imageCtx.fill();
+                imageCtx.stroke();
+            });
+        }
+
+        // Predict mask using SAM2
+        async function predictMask() {
+            if (positiveClicks.length === 0) return;
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        positive_clicks: positiveClicks,
+                        negative_clicks: negativeClicks
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentMask = data.mask;
+                    currentPolygon = data.polygon;
+
+                    // Draw mask
+                    drawMask(data.mask);
+                }
+            } catch (error) {
+                showStatus('Error predicting mask: ' + error.message, 'error');
+            }
+        }
+
+        // Draw mask overlay
+        function drawMask(maskBase64) {
+            const maskImage = new Image();
+            maskImage.onload = () => {
+                maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+                maskCtx.drawImage(maskImage, 0, 0);
+            };
+            maskImage.src = maskBase64;
+        }
+
+        // Clear mask
+        function clearMask() {
+            maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+            currentMask = null;
+            currentPolygon = null;
+        }
+
+        // Clear clicks
+        function clearClicks() {
+            positiveClicks = [];
+            negativeClicks = [];
+            drawClicks();
+            updateClicksList();
+            clearMask();
+        }
+
+        // Set click mode
+        function setClickMode(mode) {
+            clickMode = mode;
+            document.getElementById('positiveModeBtn').classList.toggle('active', mode === 'positive');
+            document.getElementById('negativeModeBtn').classList.toggle('active', mode === 'negative');
+        }
+
+        // Update clicks list
+        function updateClicksList() {
+            const clicksList = document.getElementById('clicksList');
+            
+            if (positiveClicks.length === 0 && negativeClicks.length === 0) {
+                clicksList.innerHTML = '<div class="info-text">No clicks yet</div>';
+                return;
+            }
+
+            clicksList.innerHTML = '';
+
+            positiveClicks.forEach((click, idx) => {
+                const item = document.createElement('div');
+                item.className = 'click-item positive';
+                item.innerHTML = `
+                    <span>✓ (${click.x}, ${click.y})</span>
+                    <button class="remove-click" onclick="removeClick('positive', ${idx})">×</button>
+                `;
+                clicksList.appendChild(item);
+            });
+
+            negativeClicks.forEach((click, idx) => {
+                const item = document.createElement('div');
+                item.className = 'click-item negative';
+                item.innerHTML = `
+                    <span>✗ (${click.x}, ${click.y})</span>
+                    <button class="remove-click" onclick="removeClick('negative', ${idx})">×</button>
+                `;
+                clicksList.appendChild(item);
+            });
+        }
+
+        // Remove click
+        function removeClick(type, index) {
+            if (type === 'positive') {
+                positiveClicks.splice(index, 1);
+            } else {
+                negativeClicks.splice(index, 1);
+            }
+            drawClicks();
+            updateClicksList();
+            
+            if (positiveClicks.length > 0) {
+                predictMask();
+            } else {
+                clearMask();
+            }
+        }
+
+        // Confirm object
+        function confirmObject() {
+            const category = document.getElementById('objectCategory').value.trim();
+            
+            if (!category) {
+                showStatus('Please enter object category', 'error');
+                return;
+            }
+
+            if (!currentPolygon || currentPolygon.length === 0) {
+                showStatus('Please create a mask first', 'error');
+                return;
+            }
+
+            // Add object
+            savedObjects.push({
+                category: category,
+                group: savedObjects.length,
+                polygon: currentPolygon
+            });
+
+            updateObjectsList();
+            
+            // Clear for next object
+            document.getElementById('objectCategory').value = '';
+            clearClicks();
+            clearMask();
+
+            showStatus(`Object "${category}" added`, 'success');
+        }
+
+        // Update objects list
+        function updateObjectsList() {
+            const objectsList = document.getElementById('objectsList');
+            
+            if (savedObjects.length === 0) {
+                objectsList.innerHTML = '<div class="info-text">No objects saved yet</div>';
+                return;
+            }
+
+            objectsList.innerHTML = '';
+
+            savedObjects.forEach((obj, idx) => {
+                const item = document.createElement('div');
+                item.className = 'object-item';
+                item.innerHTML = `
+                    <span>${idx + 1}. ${obj.category}</span>
+                    <button class="remove-click" onclick="removeObject(${idx})">×</button>
+                `;
+                objectsList.appendChild(item);
+            });
+        }
+
+        // Remove object
+        function removeObject(index) {
+            savedObjects.splice(index, 1);
+            updateObjectsList();
+            showStatus('Object removed', 'info');
+        }
+
+        // Save annotation
+        async function saveAnnotation() {
+            if (!currentScene || !currentImageName) {
+                showStatus('No image loaded', 'error');
+                return;
+            }
+
+            if (savedObjects.length === 0) {
+                showStatus('No objects to save', 'error');
+                return;
+            }
+
+            try {
+                showLoading(true);
+
+                const response = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        scene_name: currentScene,
+                        image_name: currentImageName,
+                        objects: savedObjects
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus(`Saved to ${data.saved_path}`, 'success');
+                } else {
+                    showStatus('Save failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+
+                showLoading(false);
+            } catch (error) {
+                showStatus('Error saving annotation: ' + error.message, 'error');
+                showLoading(false);
+            }
+        }
+
+        // Reset view
+        function resetView() {
+            if (currentImage.src) {
+                imageCtx.drawImage(currentImage, 0, 0);
+                drawClicks();
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('sceneSelect').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    loadSceneImages(e.target.value);
+                }
+            });
+
+            imageCanvas.addEventListener('click', handleCanvasClick);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'p' || e.key === 'P') {
+                    setClickMode('positive');
+                } else if (e.key === 'n' || e.key === 'N') {
+                    setClickMode('negative');
+                } else if (e.key === 'c' || e.key === 'C') {
+                    clearClicks();
+                } else if (e.key === 'Enter' && e.ctrlKey) {
+                    confirmObject();
+                } else if (e.key === 's' && e.ctrlKey) {
+                    e.preventDefault();
+                    saveAnnotation();
+                }
+            });
+        }
+
+        // Show loading indicator
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        // Show status message
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            
+            setTimeout(() => {
+                statusDiv.textContent = '';
+                statusDiv.className = 'status';
+            }, 5000);
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
+
